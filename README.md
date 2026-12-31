@@ -5,7 +5,7 @@ A New Year greeting page. It opens with fireworks and a message, then petals fal
 **See it live: https://binayakgc.github.io/new-year-bouquet/**
 
 - Tap the night sky for a firework, or tap the bouquet scene to throw petals.
-- **Fireworks** replays the opening, and **Skip to the bouquet** jumps past it.
+- **Fireworks** replays the opening.
 - Everything is in one file, `index.html`. Open it in a browser to run it; there is nothing to install.
 
 Every push to `main` puts the page online through GitHub Pages (`.github/workflows/deploy.yml`).

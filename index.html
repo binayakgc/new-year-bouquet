@@ -30,10 +30,8 @@ button:focus-visible{outline:3px solid #7d0c1c;outline-offset:3px}
 #message .big{max-width:14em;font-size:clamp(38px,min(4vw + 23px,9vh),76px);font-style:italic;line-height:1.2;color:#ffdc94;text-shadow:0 0 34px rgba(255,170,60,.5),0 0 8px #070b20,0 2px 4px #070b20}
 #message span{display:inline-block;opacity:0}
 #message .hi{color:#ffdc94;font-style:italic}
-#controls,#skip{transition:opacity .8s}
-#skip{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(255,243,220,.14);white-space:nowrap}
-#skip:hover{background:rgba(255,243,220,.26)}
-.show #controls,body:not(.show) #skip{opacity:0;visibility:hidden}
+#controls{transition:opacity .8s}
+.show #controls{opacity:0;visibility:hidden}
 </style>
 </head>
 <body class="show">
@@ -50,7 +48,6 @@ button:focus-visible{outline:3px solid #7d0c1c;outline-offset:3px}
 <p>Whatever the past year has brought, may the new one be a fresh chapter filled with <em>hope, growth, kindness,</em> and new beginnings.</p>
 <h1 class="big">Wishing you all a wonderful, blessed, and beautiful New Year! ❤️✨</h1>
 </div>
-<button id="skip" type="button">Skip to the bouquet</button>
 <div id="controls"><button id="fire" type="button">Fireworks</button><button id="throw" type="button">Throw petals</button></div>
 <script>
 {
@@ -148,8 +145,8 @@ const SHOW = [[0, .5, .13, 1.15, 'willow', GOLD, GOLD]];
 SHOW.push([32.6, .87, .24, 1.25, 'willow', GOLD, GOLD], [33.2, .50, .12, 1.3, 'ball', WHITE, PINK], [34.0, .18, .66, .95, 'ball', RED, GOLD], [34.4, .82, .66, .95, 'ball', BLUE, VIOLET],
   [35.2, .30, .15, 1.0, 'ball', PINK, VIOLET], [35.7, .70, .15, 1.0, 'ball', GOLD, RED], [36.4, .13, .26, 1.2, 'willow', GOLD, GOLD], [36.7, .87, .26, 1.2, 'willow', GOLD, GOLD], [37.2, .50, .12, 1.25, 'ball', GOLD, WHITE]);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const clock = () => performance.now() / 1000 + 1000; // starts well above zero, so a skipped show never has a start time below it
-let shells = [], shower = [], opening = -1, skipped = Infinity, light = [1, 1, 1], shown = 0;
+const clock = () => performance.now() / 1000 + 1000; // always above zero, because "opening" is -1 when no show is running
+let shells = [], shower = [], opening = -1, light = [1, 1, 1], shown = 0;
 const smooth = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
@@ -164,7 +161,7 @@ function shell(at, x, y, size, kind, from, to, rise = RISE) {
   shells.push({ at, x, y, size, kind, from, to, rise, sparks, life: kind === 'willow' ? 3.6 : 2.4, sway: rand(-0.04, 0.04) });
 }
 function startShow() {
-  shells = []; bursts = []; skipped = Infinity; shown = 0; opening = clock();
+  shells = []; bursts = []; shown = 0; opening = clock();
   // on tall screens the message fills the width, so the lower bursts go underneath it
   for (const [at, x, y, ...rest] of SHOW) shell(at, x, H > W && y > 0.35 ? 0.82 : y, ...rest);
   shower = Array.from({ length: 170 }, (_, i) => ({ at: NIGHT - 0.8 + 15 * Math.random() ** 1.15, x0: rand(-0.1, 1), slow: rand(10, 15), sway: rand(20, 55), p: rand(0, TAU), z: rand(7, 15), a: rand(0, TAU), s: rand(-0.7, 0.7), k: Math.random() * 4 | 0, near: i % 5 === 0 }));
@@ -223,7 +220,7 @@ function drawOpening() {
   const msg = $('message');
   msg.style.opacity = smooth(0.4, 1.4, T) * (1 - smooth(NIGHT - 0.4, NIGHT + 2.6, T));
   LINES.forEach(([from, to], i) => {
-    const gone = skipped < NIGHT && T >= NIGHT - 0.4 ? 1 : i === LINES.length - 1 ? 0 : smooth(to - 0.8, to, T), step = i === LINES.length - 1 ? 0.24 : 0.15;
+    const gone = i === LINES.length - 1 ? 0 : smooth(to - 0.8, to, T), step = i === LINES.length - 1 ? 0.24 : 0.15;
     words[i].forEach((w, j) => {
       const k = smooth(0, 1.1, T - from - j * step); // each word drifts softly into place
       w.style.opacity = k * (1 - gone);
@@ -298,10 +295,6 @@ $('front').addEventListener('pointerdown', (e) => {
   else burst(e.clientX, e.clientY);
 });
 $('fire').addEventListener('click', startShow);
-$('skip').addEventListener('click', () => {
-  const now = clock(), T = now - opening;
-  if (T < NIGHT - 0.4) { skipped = T; shells = []; opening = now - (NIGHT - 0.4); }
-});
 addEventListener('pageshow', (e) => { if (e.persisted) startShow(); }); // coming back to the page opens it again
 $('throw').addEventListener('click', () => {
   const T = clock() - opening;
